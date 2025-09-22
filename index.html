@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>サークル合宿のしおり | ビラデスト今津</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: A single-page, task-oriented dashboard for a circle trip. The structure uses a main header for trip info and a tabbed navigation system to switch between four key checklists: BBQ Shopping, Individual Belongings, Group Belongings, and Venue Info. This design directly answers the user's need for categorized lists, making preparation efficient and clear for all 23 members. The interactive checklists enhance usability. -->
+    <!-- Visualization & Content Choices: The core information is a set of lists. Goal: Organize & Inform. Presentation: Interactive HTML checklists using checkboxes. Interaction: Users can check items off and switch between list categories using navigation buttons. Justification: This is the most direct and functional way to present preparation information. It's more useful than static text or complex charts for this practical task. Library/Method: Vanilla JavaScript for interactivity, Tailwind CSS for styling. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #FDFBF8;
+            color: #3a3a3a;
+        }
+        .nav-button.active {
+            background-color: #8D9B87;
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .nav-button {
+            transition: all 0.3s ease;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+        .checklist-item input[type="checkbox"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            margin-right: 1rem;
+            cursor: pointer;
+            accent-color: #8D9B87;
+        }
+        .checklist-item label {
+            flex-grow: 1;
+            cursor: pointer;
+        }
+        .checklist-item .note {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-left: 1rem;
+            text-align: right;
+            min-width: 80px;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-[#4A5548]">サークル合宿のしおり</h1>
+            <p class="text-lg mt-2 text-gray-600">ビラデスト今津 | みのりの館</p>
+        </header>
+
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8 border border-gray-200">
+            <h2 class="text-xl font-bold text-center mb-4 text-[#8D9B87]">旅行概要</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div>
+                    <p class="text-sm text-gray-500">日程</p>
+                    <p class="font-semibold text-lg">9/26 (金) - 27 (土)</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">場所</p>
+                    <p class="font-semibold text-lg">ビラデスト今津</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">人数</p>
+                    <p class="font-semibold text-lg">23人</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">プラン</p>
+                    <p class="font-semibold text-lg">素泊まり (BBQ)</p>
+                </div>
+            </div>
+        </div>
+
+        <main>
+            <nav class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-8 bg-gray-100 p-2 rounded-lg">
+                <button id="nav-shopping" class="nav-button active w-full text-center py-3 px-2 rounded-md font-medium">🍖 買い出し</button>
+                <button id="nav-personal" class="nav-button w-full text-center py-3 px-2 rounded-md font-medium">👕 個人の持ち物</button>
+                <button id="nav-group" class="nav-button w-full text-center py-3 px-2 rounded-md font-medium">📦 サークルの持ち物</button>
+                <button id="nav-venue" class="nav-button w-full text-center py-3 px-2 rounded-md font-medium">🏠 現地情報</button>
+            </nav>
+            
+            <div id="content-shopping" class="content-section active bg-white rounded-xl shadow-lg p-6 border border-gray-200">
+                <h2 class="text-2xl font-bold mb-4 text-center text-[#4A5548]">買い出しリスト (BBQ)</h2>
+                <p class="text-center text-gray-600 mb-6">これは23人分の目安量です。アレルギーや好みに合わせて調整してください。</p>
+                <div id="shopping-list"></div>
+            </div>
+
+            <div id="content-personal" class="content-section bg-white rounded-xl shadow-lg p-6 border border-gray-200">
+                <h2 class="text-2xl font-bold mb-4 text-center text-[#4A5548]">個人の持ち物リスト</h2>
+                <p class="text-center text-gray-600 mb-6">忘れ物がないようにチェックしましょう。</p>
+                <div id="personal-list"></div>
+            </div>
+
+            <div id="content-group" class="content-section bg-white rounded-xl shadow-lg p-6 border border-gray-200">
+                <h2 class="text-2xl font-bold mb-4 text-center text-[#4A5548]">サークルの持ち物リスト</h2>
+                <p class="text-center text-gray-600 mb-6">代表者や係の人は、これらの準備をお願いします。</p>
+                <div id="group-list"></div>
+            </div>
+
+            <div id="content-venue" class="content-section bg-white rounded-xl shadow-lg p-6 border border-gray-200">
+                <h2 class="text-2xl font-bold mb-4 text-center text-[#4A5548]">現地情報 (ビラデスト今津)</h2>
+                 <p class="text-center text-gray-600 mb-6">みのりの館の設備と、現地で調達できるものです。</p>
+                <div id="venue-list"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const data = {
+            shopping: [
+                { category: "肉類 (合計 約7kg)" },
+                { item: "牛肉 (カルビ、ロースなど)", note: "約3kg", checked: false },
+                { item: "豚肉 (バラ、肩ロースなど)", note: "約2.5kg", checked: false },
+                { item: "鶏肉 (もも、手羽先など)", note: "約1.5kg", checked: false },
+                { item: "ウインナー・ソーセージ", note: "大袋2-3つ", checked: false },
+                { category: "野菜・きのこ類" },
+                { item: "玉ねぎ", note: "8-10個", checked: false },
+                { item: "ピーマン", note: "10個程度", checked: false },
+                { item: "とうもろこし", note: "5-6本", checked: false },
+                { item: "なす", note: "5-6本", checked: false },
+                { item: "エリンギ、しいたけなど", note: "適量", checked: false },
+                { item: "キャベツ (焼きそば用)", note: "1玉", checked: false },
+                { category: "〆の一品 (焼きそば)" },
+                { item: "焼きそば麺", note: "20-23玉", checked: false },
+                { item: "豚こま切れ肉 (焼きそば用)", note: "500g", checked: false },
+                { item: "焼きそばソース", note: "大ボトル1本", checked: false },
+                { item: "青のり、紅しょうが", note: "各1つ", checked: false },
+                { category: "主食" },
+                { item: "おにぎり", note: "約40-50個", checked: false },
+                { item: "(または) お米", note: "10-15合", checked: false },
+                { category: "飲み物" },
+                { item: "ビール、チューハイなど", note: "適量", checked: false },
+                { item: "お茶、ジュース、水 (2L)", note: "計15本以上", checked: false },
+                { category: "調味料・消耗品" },
+                { item: "焼肉のタレ (甘口・辛口)", note: "大ボトル各1本", checked: false },
+                { item: "塩、こしょう", note: "各1つ", checked: false },
+                { item: "サラダ油", note: "1本", checked: false },
+                { item: "炭", note: "約9-12kg", checked: false },
+                { item: "着火剤、ライター", note: "各1-2個", checked: false },
+                { item: "軍手", note: "数セット", checked: false },
+                { item: "紙皿、割り箸、紙コップ", note: "人数分+予備", checked: false },
+                { item: "ゴミ袋 (分別用に複数種)", note: "大サイズ10枚程度", checked: false },
+                { item: "キッチンペーパー、ウェットティッシュ", note: "各1-2個", checked: false },
+                { item: "ラップ、アルミホイル", note: "各1つ", checked: false },
+            ],
+            personal: [
+                { category: "必需品" },
+                { item: "着替え (1泊2日分)", note: "", checked: false },
+                { item: "部屋着・パジャマ", note: "", checked: false },
+                { item: "タオル (バスタオル、フェイスタオル)", note: "必須！", checked: false },
+                { item: "歯ブラシ、歯磨き粉", note: "必須！", checked: false },
+                { item: "シャンプー、リンス、ボディソープ", note: "備え付けなし", checked: false },
+                { item: "健康保険証 (コピーでも可)", note: "万が一のため", checked: false },
+                { item: "現金 (割り勘用)", note: "", checked: false },
+                { category: "あると便利なもの" },
+                { item: "常備薬、絆創膏など", note: "", checked: false },
+                { item: "羽織るもの (夜は冷える可能性)", note: "長袖など", checked: false },
+                { item: "虫よけスプレー、かゆみ止め", note: "特に屋外", checked: false },
+                { item: "日焼け止め、帽子", note: "日中活動用", checked: false },
+                { item: "スマートフォン充電器", note: "", checked: false },
+                { item: "ビニール袋 (濡れたもの入れ)", note: "数枚", checked: false },
+                { item: "カードゲーム、ボードゲームなど", note: "夜の楽しみに", checked: false },
+            ],
+            group: [
+                { category: "BBQ・調理関連" },
+                { item: "クーラーボックス", note: "食材・飲み物用", checked: false },
+                { item: "包丁、まな板", note: "備え付けありだが持参推奨", checked: false },
+                { item: "ボウル、ザル", note: "野菜洗い用", checked: false },
+                { item: "食器用洗剤、スポンジ", note: "備え付けが不十分な場合", checked: false },
+                { item: "炊飯器 (お米を炊く場合)", note: "みのりの館には有", checked: false },
+                { category: "救急・安全関連" },
+                { item: "救急セット (消毒液、絆創膏、包帯など)", note: "グループで1つ", checked: false },
+                { item: "参加者名簿・緊急連絡先一覧", note: "幹事管理", checked: false },
+                { category: "その他" },
+                { item: "レクリエーション用品 (ボール、フリスビー等)", note: "", checked: false },
+                { item: "ポータブルスピーカー", note: "周りに配慮して使用", checked: false },
+            ],
+            venue: [
+                { category: "みのりの館 備え付け品 (素泊まりプラン)" },
+                { item: "キッチン", note: "IHコンロ、冷蔵庫、電子レンジ", checked: true },
+                { item: "調理器具", note: "鍋、フライパン、包丁、まな板", checked: true },
+                { item: "炊飯器", note: "1升炊き", checked: true },
+                { item: "食器類", note: "人数分程度", checked: true },
+                { item: "寝具", note: "布団一式", checked: true },
+                { item: "お風呂・シャワー", note: "石鹸・シャンプー類は無し", checked: true },
+                { item: "テレビ", note: "あり", checked: true },
+                { category: "レンタル・購入可能品 (要確認・有料)" },
+                { item: "BBQコンロ", note: "有料レンタル", checked: false },
+                { item: "鉄板、網、火ばさみ", note: "コンロに付属の可能性", checked: false },
+                { item: "炭、着火剤", note: "管理棟で販売の可能性あり", checked: false },
+                { category: "注意点" },
+                { item: "タオル・アメニティ類", note: "一切なし、要持参", checked: true },
+                { item: "ゴミの処理", note: "指定のルールに従うこと", checked: true },
+                { item: "近隣のスーパー・コンビニ", note: "車で15分以上、事前の買い出しが必須", checked: true },
+            ]
+        };
+
+        function renderList(listId, dataList) {
+            const container = document.getElementById(listId);
+            container.innerHTML = '';
+            let currentCategory = '';
+
+            dataList.forEach(d => {
+                if (d.category) {
+                    if (currentCategory !== '') {
+                        container.innerHTML += `<div class="mt-6"></div>`;
+                    }
+                    currentCategory = d.category;
+                    const categoryHeader = document.createElement('h3');
+                    categoryHeader.className = 'text-lg font-semibold mb-2 mt-4 text-[#8D9B87] border-b-2 border-[#8D9B87] pb-1';
+                    categoryHeader.textContent = currentCategory;
+                    container.appendChild(categoryHeader);
+                } else {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'checklist-item';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = d.checked;
+                    checkbox.id = `item-${listId}-${d.item}`;
+                    
+                    const label = document.createElement('label');
+                    label.textContent = d.item;
+                    label.htmlFor = `item-${listId}-${d.item}`;
+
+                    const noteSpan = document.createElement('span');
+                    noteSpan.className = 'note';
+                    noteSpan.textContent = d.note;
+                    
+                    itemDiv.appendChild(checkbox);
+                    itemDiv.appendChild(label);
+                    itemDiv.appendChild(noteSpan);
+                    container.appendChild(itemDiv);
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderList('shopping-list', data.shopping);
+            renderList('personal-list', data.personal);
+            renderList('group-list', data.group);
+            renderList('venue-list', data.venue);
+
+            const navButtons = document.querySelectorAll('.nav-button');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    const targetId = `content-${button.id.split('-')[1]}`;
+                    contentSections.forEach(section => {
+                        if (section.id === targetId) {
+                            section.classList.add('active');
+                        } else {
+                            section.classList.remove('active');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
